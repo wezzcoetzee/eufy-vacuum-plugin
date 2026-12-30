@@ -132,8 +132,8 @@ Apple Home without touching the rest of your setup.
 - **Identify** ("locate my vacuum" via the vacuum's find-me chime).
 - A **Rooms / Areas** picker, if `devices[].rooms` is configured. Selecting
   rooms and starting a clean sends either a room-targeted command or a scene
-  command depending on which id type was configured (see ARCHITECTURE.md for
-  the room-id caveat).
+  command depending on which id type was configured. `sceneId` is the proven
+  path; whether the vacuum honours `roomId` is unconfirmed.
 
 ## Phase 0 discovery
 
@@ -193,9 +193,6 @@ flowchart LR
     Tuya <-->|wifi| Vacuum
     Cloud -.credentials.-> MqttClient
 ```
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full data flow, DPS table and
-protocol details.
 
 ## Attribution
 
