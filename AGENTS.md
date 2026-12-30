@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for agents working in this repo. See README.md for user-facing
-docs and ARCHITECTURE.md for how the pieces fit together.
+docs.
 
 ## Layout
 
