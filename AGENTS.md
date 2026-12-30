@@ -64,7 +64,10 @@ docs/plan.html                  the original implementation plan (reference, not
 ## Reference implementations
 
 Not vendored into this repo, but the protocol and Homebridge behavior of this
-plugin were derived by reading these locally:
+plugin were derived by reading these locally (clones of
+[eufy-clean](https://github.com/martijnpoppen/eufy-clean) and
+[homebridge-roborock-matter-vacuum](https://github.com/jakemgold/homebridge-roborock-matter-vacuum);
+clone them to these paths if they are missing):
 
 - `/tmp/eufy-clean/src` — working Eufy protocol client. Key files:
   `api/EufyApi.ts` (HTTP login + device lists), `controllers/Login.ts`,
