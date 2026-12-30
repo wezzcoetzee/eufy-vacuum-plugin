@@ -27,7 +27,7 @@ against assumptions.
    certificate is valid. Homebridge runs on Node, so the plugin is unaffected:
 
    ```
-   bun run discover                             # first MQTT device, no command sent
+   bun run discover                             # first listed device (MQTT ones come first), no command
    bun run discover T2277XXXXXXXXXXXX           # a specific device
    bun run discover --start                     # also send START_AUTO_CLEAN
    bun run discover --dock                      # also send START_GOHOME
@@ -35,8 +35,11 @@ against assumptions.
    bun run discover --dump ./fixtures/raw       # write JSON fixtures for Phase 1 tests
    ```
 
-   `--start`, `--dock` and `--resume` are mutually exclusive; if none is passed, step
-   5 sends nothing and only observes.
+   Pass at most one of `--start`, `--dock` and `--resume` (only one is sent); if none
+   is passed, step 5 sends nothing and only observes.
+
+   `--dump` files hold full serials and account ids, and `./fixtures/raw` is not
+   gitignored. Never commit them.
 
    Tuya-connected vacuums (the device table shows `connection: tuya`, from
    the cloud device's `connect_type: 2`) get step 6 instead of steps 4-5: they
@@ -57,11 +60,11 @@ against assumptions.
 ## What a healthy L60 should show
 
 - **Step 1 (Login)**: account id printed masked (e.g. `ab******f2`), `mqtt
-  credentials returned: yes`. If it says `no`, the account has no MQTT-capable
-  device and nothing past step 2 will work.
+  credentials returned: yes`. If Eufy returns no MQTT credentials, login itself
+  fails.
 - **Step 2 (Device list)**: a table with one row per device. The L60 row's
   `model` should be one of `T2267` (L60), `T2268` (L60 Hybrid), `T2277` (L60
-  SES) or `T2278` (L60 Hybrid SES), `mqtt: true`, and `modelName` resolved
+  SES) or `T2278` (L60 Hybrid SES), `connection` `mqtt` or `tuya`, and `modelName` resolved
   (not `unknown` — if it is, the model table in `discover.ts` needs the real
   code added).
 - **Step 3 (Raw + decoded dps)**: raw dps object with keys at least `153`

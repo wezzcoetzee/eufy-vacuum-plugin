@@ -55,18 +55,31 @@ account and internet access; there is no LAN-only mode for these models.
    wizard, and confirm the bridge shows Homebridge 2.x.
 
 3. Enable Matter: Homebridge UI → Settings → Bridge Settings → enable Matter
-   support, then restart Homebridge. This plugin refuses to publish anything
-   if Matter is not enabled; it logs a warning and keeps retrying instead of
-   crashing.
+   support, then restart Homebridge. If Matter is not enabled, this plugin logs
+   a warning and publishes nothing until you enable it and restart Homebridge.
 
 ## Install the plugin
 
-From the Homebridge UI: Plugins → search `homebridge-eufy-clean` → Install.
-
-From the CLI:
+The plugin is not published to npm yet, so build it from source. On a machine
+with [Bun](https://bun.sh) and npm:
 
 ```
-sudo npm install -g homebridge-eufy-clean
+git clone https://github.com/wezzcoetzee/eufy-vacuum-plugin.git
+cd eufy-vacuum-plugin
+bun install
+bun run build
+npm pack
+```
+
+Copy the resulting `homebridge-eufy-clean-<version>.tgz` to `/tmp` on the
+server. For the apt install above, open the Homebridge shell, install it into
+the plugin path, then restart:
+
+```
+sudo hb-shell
+npm install --prefix /var/lib/homebridge /tmp/homebridge-eufy-clean-<version>.tgz
+exit
+sudo hb-service restart
 ```
 
 ## Recommended: run on a child bridge
@@ -107,7 +120,7 @@ Apple Home without touching the rest of your setup.
 | `password` | yes | Eufy account password. |
 | `pollIntervalSeconds` | no (default `60`, minimum `10`) | How often the plugin re-reads vacuum state. For MQTT vacuums this keeps an idle vacuum's battery and status fresh; for Tuya-connected vacuums it is how state updates arrive at all, so it bounds how stale Apple Home can be while idle (commands still apply immediately, and state is re-read every 10s while the vacuum is moving). |
 | `devices` | no | Explicit list of vacuums to publish. If omitted, every vacuum on the account is published. |
-| `devices[].deviceId` | yes (if `devices` is set) | The device's `device_sn`, e.g. `T2277XXXXXXXXXXXX`. See Phase 0 discovery below to find it. |
+| `devices[].deviceId` | yes (if `devices` is set) | The device's `device_sn`, e.g. `T2277XXXXXXXXXXXX`. See Phase 0 discovery below to find it. The script's device table masks it; the full value is in the `--dump` output. |
 | `devices[].name` | yes (if `devices` is set) | Name shown in Apple Home. |
 | `devices[].rooms` | no | Room targets for the Matter Service Area cluster. Each entry needs a `name` plus either `roomId` (a map room id) or `sceneId` (an Eufy app scene index) — never both. Omit entirely to expose only whole-home cleaning. |
 
@@ -138,8 +151,9 @@ Apple Home without touching the rest of your setup.
 ## Phase 0 discovery
 
 Before configuring `devices[].deviceId` and rooms, run the discovery script
-against your own account to find the real model code, device id, and which
-`WorkStatus` values your L60 emits. See [docs/PHASE0.md](docs/PHASE0.md).
+against your own account to find the real model code, device id (run with
+`--dump <dir>` and read `002-device-list.json`), and which `WorkStatus` values
+your L60 emits. See [docs/PHASE0.md](docs/PHASE0.md).
 
 ## Troubleshooting
 

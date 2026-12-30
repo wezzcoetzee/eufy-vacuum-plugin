@@ -48,7 +48,7 @@ sequenceDiagram
     Cloud-->>Transport: dps, pushed over MQTT or polled from Tuya
     Transport-->>Vacuum: onDps
     Vacuum-->>Matter: change event, only if state differs
-    Matter-->>Home: reported state, once it agrees or the optimistic window expires
+    Matter-->>Home: reported state, at the next change once it agrees or the window has expired
 ```
 
 The platform also re-reads the Eufy device list every `pollIntervalSeconds` and applies each entry's dps snapshot, because an idle MQTT vacuum never pushes.
