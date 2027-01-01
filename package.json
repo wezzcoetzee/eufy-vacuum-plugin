@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "mqtt": "5.15.1",
-    "protobufjs": "7.5.4",
+    "protobufjs": "8.8.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
