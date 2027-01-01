@@ -25,18 +25,18 @@
     "discover": "tsx scripts/discover.ts"
   },
   "dependencies": {
-    "mqtt": "5.15.1",
+    "mqtt": "5.18.1",
     "protobufjs": "8.8.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "eslint": "^10.6.0",
-    "homebridge": "^2.0.2",
-    "tsx": "^4.23.13",
+    "eslint": "^10.17.0",
+    "homebridge": "^2.6.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.63.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^4.1.10"
   },
   "homebridge": {
