@@ -128,7 +128,7 @@ function requestedCommand(): ModeCtrlRequest | undefined {
 // ---------------------------------------------------------------------------
 
 async function decodeKnownDps(dps: Record<string, unknown>): Promise<void> {
-  const codec = await import('../src/eufy/codec');
+  const codec = await import('../src/eufy/codec.js');
 
   const workStatusRaw = dps[DP.WORK_STATUS];
   if (typeof workStatusRaw === 'string') {
@@ -244,7 +244,7 @@ async function main(): Promise<void> {
 
   // --- Step 1: login ---
   header(1, 'Login');
-  const { EufyCloudApi } = await import('../src/eufy/EufyCloudApi');
+  const { EufyCloudApi } = await import('../src/eufy/EufyCloudApi.js');
   const openudid = process.env.EUFY_OPENUDID ?? `discover-${Date.now()}`;
   const api = new EufyCloudApi(email, password, openudid, logger);
 
@@ -294,7 +294,7 @@ async function main(): Promise<void> {
   );
   await transport.connect();
 
-  const codec = await import('../src/eufy/codec');
+  const codec = await import('../src/eufy/codec.js');
   transport.onDps((dps) => {
     console.log('dps update:', dps);
     dump('live-dps', dps);
@@ -340,8 +340,8 @@ async function main(): Promise<void> {
 
 async function tuyaCloud(eufyUserId: string, deviceId: string): Promise<void> {
   header(6, 'Tuya cloud');
-  const { TuyaCloudApi } = await import('../src/eufy/TuyaCloudApi');
-  const codec = await import('../src/eufy/codec');
+  const { TuyaCloudApi } = await import('../src/eufy/TuyaCloudApi.js');
+  const codec = await import('../src/eufy/codec.js');
 
   let tuya: InstanceType<typeof TuyaCloudApi>;
   try {
