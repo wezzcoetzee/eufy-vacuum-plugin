@@ -9,7 +9,7 @@
  */
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
-import { Root, type Type } from 'protobufjs';
+import { Root, type INamespace, type Type } from 'protobufjs';
 import type { VacuumCommandName } from './types';
 
 /** Shapes of the messages this plugin encodes or decodes. */
@@ -91,6 +91,29 @@ function findPackageRoot(): string {
   }
 }
 
+/**
+ * protobufjs 8 applies proto3 implicit presence and skips zero values on the
+ * wire, so `method: START_AUTO_CLEAN` (0) would not be sent. The device's own
+ * messages carry those zeros, and protobufjs 7 wrote every field that was set.
+ * Explicit presence on each singular field restores that: set fields are
+ * written and decoded even when zero, unset fields are left out.
+ */
+function withExplicitPresence(namespace: INamespace): void {
+  for (const nested of Object.values(namespace.nested ?? {})) {
+    if ('fields' in nested) {
+      for (const field of Object.values(nested.fields)) {
+        if (field.rule !== 'repeated' && !('keyType' in field)) {
+          const features = field.options?.features as Record<string, unknown> | undefined;
+          field.options = { ...field.options, features: { ...features, field_presence: 'EXPLICIT' } };
+        }
+      }
+    }
+    if ('nested' in nested) {
+      withExplicitPresence(nested);
+    }
+  }
+}
+
 let root: Root | undefined;
 
 function lookup(name: MessageName): Type {
@@ -98,7 +121,9 @@ function lookup(name: MessageName): Type {
     const packageRoot = findPackageRoot();
     const loaded = new Root();
     loaded.resolvePath = (_origin, target) => path.resolve(packageRoot, target);
-    root = loaded.loadSync(PROTO_ENTRY_POINTS);
+    const json = loaded.loadSync(PROTO_ENTRY_POINTS).toJSON();
+    withExplicitPresence(json);
+    root = Root.fromJSON(json);
   }
   return root.lookupType(`proto.cloud.${name}`);
 }
